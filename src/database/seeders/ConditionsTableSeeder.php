@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Condition;
+use Illuminate\Database\Seeder;
 
 class ConditionsTableSeeder extends Seeder
 {

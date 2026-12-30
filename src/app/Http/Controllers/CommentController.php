@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\CommentRequest;
 use App\Models\Item;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 
 class CommentController extends Controller
 {
     /**
      * コメントの登録
      *
-     * @param CommentRequest $request
-     * @param Item $item
      * @return RedirectResponse
      */
     public function store(CommentRequest $request, Item $item)
@@ -27,5 +25,4 @@ class CommentController extends Controller
 
         return redirect()->route('items.show', $item);
     }
-
 }

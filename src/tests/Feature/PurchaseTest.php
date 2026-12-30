@@ -2,16 +2,16 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Stripe\Checkout\Session as CheckoutSession;
 use App\Livewire\Payments;
-use App\Models\Profile;
-use App\Models\Order;
 use App\Models\Item;
+use App\Models\Order;
+use App\Models\Profile;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
-use Tests\TestCase;
 use Mockery;
+use Stripe\Checkout\Session as CheckoutSession;
+use Tests\TestCase;
 
 class PurchaseTest extends TestCase
 {
@@ -45,7 +45,7 @@ class PurchaseTest extends TestCase
             'url' => 'https://checkout.stripe.com/c/pay/cs_test_67890',
         ];
 
-        Mockery::mock('alias:' . CheckoutSession::class)
+        Mockery::mock('alias:'.CheckoutSession::class)
             ->shouldReceive('create')
             ->once()
             ->andReturn($mockSession);
@@ -85,7 +85,7 @@ class PurchaseTest extends TestCase
     /**
      * プロフィールの購入した商品一覧に追加されているか
      */
-    public function test_boughtItem_add_on_mypage(): void
+    public function test_bought_item_add_on_mypage(): void
     {
         $buyer = User::factory()->create();
         $seller = User::factory()->create();

@@ -2,13 +2,12 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\UploadedFile;
-use App\Models\Condition;
 use App\Models\Category;
-use App\Models\User;
+use App\Models\Condition;
 use App\Models\Item;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class ExhibitionTest extends TestCase
@@ -18,7 +17,7 @@ class ExhibitionTest extends TestCase
     /**
      * 商品出品画面が表示されるか
      */
-    public function test_sell_page_is_displayed() : void
+    public function test_sell_page_is_displayed(): void
     {
         $user = User::factory()->create();
 

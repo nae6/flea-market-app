@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Category;
+use Illuminate\Database\Seeder;
 
 class CategoriesTableSeeder extends Seeder
 {
@@ -30,8 +30,7 @@ class CategoriesTableSeeder extends Seeder
             'ベビー・キッズ',
         ];
 
-        foreach ($categories as $category)
-        {
+        foreach ($categories as $category) {
             Category::create([
                 'category_name' => $category,
             ]);

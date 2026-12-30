@@ -30,13 +30,13 @@ class RegisterTest extends TestCase
                 'name' => '',
                 'email' => 'test@example.com',
                 'password' => 'password',
-                'password_confirmation' => 'password'
+                'password_confirmation' => 'password',
             ]);
 
         $response->assertRedirect('/register');
 
         $response->assertSessionHasErrors([
-            'name' => 'お名前を入力してください'
+            'name' => 'お名前を入力してください',
         ]);
     }
 
@@ -50,13 +50,13 @@ class RegisterTest extends TestCase
                 'name' => 'test user',
                 'email' => '',
                 'password' => 'password',
-                'password_confirmation' => 'password'
+                'password_confirmation' => 'password',
             ]);
 
         $response->assertRedirect('/register');
 
         $response->assertSessionHasErrors([
-            'email' => 'メールアドレスを入力してください'
+            'email' => 'メールアドレスを入力してください',
         ]);
     }
 
@@ -70,13 +70,13 @@ class RegisterTest extends TestCase
                 'name' => 'test user',
                 'email' => 'test@example.com',
                 'password' => '',
-                'password_confirmation' => ''
+                'password_confirmation' => '',
             ]);
 
         $response->assertRedirect('/register');
 
         $response->assertSessionHasErrors([
-            'password' => 'パスワードを入力してください'
+            'password' => 'パスワードを入力してください',
         ]);
     }
 
@@ -90,13 +90,13 @@ class RegisterTest extends TestCase
                 'name' => 'test user',
                 'email' => 'test@example.com',
                 'password' => 'pass12',
-                'password_confirmation' => 'pass12'
+                'password_confirmation' => 'pass12',
             ]);
 
         $response->assertRedirect('/register');
 
         $response->assertSessionHasErrors([
-            'password' => 'パスワードは8文字以上で入力してください'
+            'password' => 'パスワードは8文字以上で入力してください',
         ]);
     }
 
@@ -116,7 +116,7 @@ class RegisterTest extends TestCase
         $response->assertRedirect('/register');
 
         $response->assertSessionHasErrors([
-            'password_confirmation' => 'パスワードと一致しません'
+            'password_confirmation' => 'パスワードと一致しません',
         ]);
     }
 
@@ -135,7 +135,7 @@ class RegisterTest extends TestCase
         $response->assertRedirect(route('verification.notice'));
 
         $this->assertDatabaseHas('users', [
-            'email' => 'taro@example.com'
+            'email' => 'taro@example.com',
         ]);
 
         $this->assertAuthenticated();

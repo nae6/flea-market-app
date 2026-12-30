@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Item;
+use Illuminate\Database\Seeder;
 
 class ItemsTableSeeder extends Seeder
 {
@@ -115,8 +115,7 @@ class ItemsTableSeeder extends Seeder
             ],
         ];
 
-        foreach ($items as $item)
-        {
+        foreach ($items as $item) {
             Item::create($item);
         }
     }
