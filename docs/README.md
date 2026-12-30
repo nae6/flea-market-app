@@ -1,5 +1,7 @@
 # Flea Market App
 
+[![CI](https://github.com/nae6/flea-market-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nae6/flea-market-app/actions/workflows/ci.yml)
+
 Laravelで作成したフリマアプリです。
 ユーザー登録・ログイン機能・メール認証機能を備え、商品出品・購入ができるシンプルなマーケットプレイスを想定しています。
 
