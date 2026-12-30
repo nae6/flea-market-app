@@ -2,14 +2,16 @@
 
 namespace App\Livewire;
 
+use App\Models\Item;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
-use App\Models\Item;
 
 class Payments extends Component
 {
     public Item $item;
+
     public $profile;
+
     public string $selectPayment = '';
 
     public function getSelectPaymentLabelProperty(): string

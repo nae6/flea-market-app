@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use App\Models\Profile;
-use App\Models\Order;
 use App\Models\Item;
+use App\Models\Order;
+use App\Models\Profile;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -56,7 +56,7 @@ class ProfileTest extends TestCase
         $response->assertViewIs('dashboard.mypage');
         $response->assertViewHas('activePage', 'sell');
 
-        $response->assertViewHas('items', function($items) use ($userItem, $otherItem) {
+        $response->assertViewHas('items', function ($items) use ($userItem, $otherItem) {
             return $items->contains('id', $userItem->id)
                 && ! $items->contains('id', $otherItem->id);
         });

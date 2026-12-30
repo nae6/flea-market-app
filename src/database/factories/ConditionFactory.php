@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Condition;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Condition>
+ * @extends Factory<Condition>
  */
 class ConditionFactory extends Factory
 {
@@ -22,7 +22,7 @@ class ConditionFactory extends Factory
         $condition_list = [
             '良好',
             'まあまあ',
-            '悪い'
+            '悪い',
         ];
 
         return [

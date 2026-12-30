@@ -4,8 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Item;
-use App\Models\User;
 
 class Order extends Model
 {
@@ -27,14 +25,16 @@ class Order extends Model
     /**
      * users_tableと1対多のリレーション
      */
-    public function buyer() {
+    public function buyer()
+    {
         return $this->belongsTo(User::class, 'buyer_id');
     }
 
     /**
      * items_tableと1対1のリレーション
      */
-    public function item() {
+    public function item()
+    {
         return $this->belongsTo(Item::class);
     }
 }

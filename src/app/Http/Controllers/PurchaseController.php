@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Stripe\Checkout\Session as CheckoutSession;
-use Stripe\Stripe;
+use App\Http\Requests\AddressRequest;
+use App\Http\Requests\PurchaseRequest;
+use App\Models\Item;
+use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Http\Requests\PurchaseRequest;
-use App\Http\Requests\AddressRequest;
-use App\Models\Order;
-use App\Models\Item;
+use Stripe\Checkout\Session as CheckoutSession;
+use Stripe\Stripe;
 
 class PurchaseController extends Controller
 {
@@ -57,14 +57,13 @@ class PurchaseController extends Controller
         Stripe::setApiKey(config('services.stripe.secret'));
 
         $baseUrl = rtrim(config('app.url'), '/');
-        $successUrl = $baseUrl . route('index', [], false) . '?session_id={CHECKOUT_SESSION_ID}';
-        $cancelUrl  = $baseUrl . route('index', [], false);
+        $successUrl = $baseUrl.route('index', [], false).'?session_id={CHECKOUT_SESSION_ID}';
+        $cancelUrl = $baseUrl.route('index', [], false);
 
-        return DB::transaction(function () use ($request, $item, $zip_code, $address, $building, $successUrl, $cancelUrl)
-        {
+        return DB::transaction(function () use ($request, $item, $zip_code, $address, $building, $successUrl, $cancelUrl) {
             $lockedItem = Item::lockForUpdate()->findOrFail($item->id);
 
-            //sold, my_item購入不可
+            // sold, my_item購入不可
             if ($lockedItem->status === '2') {
                 abort(409, '売り切れです');
             }
@@ -75,7 +74,7 @@ class PurchaseController extends Controller
             $order = Order::where('item_id', $lockedItem->id)->first();
 
             // orderの作成
-            if (!$order) {
+            if (! $order) {
                 $order = Order::create([
                     'buyer_id' => Auth::id(),
                     'item_id' => $item->id,
@@ -85,7 +84,7 @@ class PurchaseController extends Controller
                     'address' => $address,
                     'building' => $building,
                     'status' => 'pending',
-            ]);
+                ]);
             }
 
             // 購入処理(stripe)
@@ -95,7 +94,7 @@ class PurchaseController extends Controller
                 'line_items' => [[
                     'price_data' => [
                         'currency' => 'jpy',
-                        'product_data' => ['name' => $item->item_name,],
+                        'product_data' => ['name' => $item->item_name],
                         'unit_amount' => $item->price,
                     ],
                     'quantity' => 1,
@@ -107,7 +106,7 @@ class PurchaseController extends Controller
                 ],
 
                 'success_url' => $successUrl,
-                'cancel_url'  => $cancelUrl,
+                'cancel_url' => $cancelUrl,
             ]);
 
             // orderの更新

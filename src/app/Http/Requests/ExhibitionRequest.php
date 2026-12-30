@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ExhibitionRequest extends FormRequest
@@ -15,8 +16,8 @@ class ExhibitionRequest extends FormRequest
     }
 
     /**
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     * categoryはitems_tableと多対多のリレーション
+     * @return array<string, ValidationRule|array<mixed>|string>
+     *                                                           categoryはitems_tableと多対多のリレーション
      */
     public function rules(): array
     {

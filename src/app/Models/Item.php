@@ -2,15 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Condition;
-use App\Models\Category;
-use App\Models\Order;
-use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 class Item extends Model
 {
@@ -30,42 +26,48 @@ class Item extends Model
     /**
      * users情報を取得
      */
-    public function user() {
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 
     /**
      * 複数の紐づいたカテゴリーを取得
      */
-    public function categories() {
+    public function categories()
+    {
         return $this->belongsToMany(Category::class, 'category_item', 'item_id', 'category_id');
     }
 
     /**
      * conditionsを取得
      */
-    public function condition() {
-        return $this->belongsTo(condition::class);
+    public function condition()
+    {
+        return $this->belongsTo(Condition::class);
     }
 
     /**
      * いいねの取得
      */
-    public function favorites() {
+    public function favorites()
+    {
         return $this->belongsToMany(User::class, 'favorites', 'item_id', 'user_id')->withTimestamps();
     }
 
     /**
      * コメントの取得
      */
-    public function comments() {
+    public function comments()
+    {
         return $this->hasMany(Comment::class);
     }
 
     /**
      * 注文履歴の取得
      */
-    public function order() {
+    public function order()
+    {
         return $this->hasOne(Order::class);
     }
 
@@ -73,25 +75,28 @@ class Item extends Model
      * settings for status
      */
     const STATUS_SELLING = 1;
+
     const STATUS_SOLD = 2;
 
-    public static function statusLabels() {
+    public static function statusLabels()
+    {
         return [
             self::STATUS_SELLING => 'selling',
             self::STATUS_SOLD => 'sold',
         ];
     }
 
-    public function getStatusLabelAttribute() {
+    public function getStatusLabelAttribute()
+    {
         return self::statusLabels()[$this->status] ?? '';
     }
 
     /**
      * exclude own items
      */
-    public function scopeExcludeOwn($query) {
-        if (Auth::check())
-        {
+    public function scopeExcludeOwn($query)
+    {
+        if (Auth::check()) {
             $query->where('user_id', '!=', Auth::id());
         }
 
@@ -101,10 +106,10 @@ class Item extends Model
     /**
      * search items by keyword
      */
-    public function scopeKeyword($query, ?string $keyword) {
-        if (!empty($keyword))
-        {
-            $query->where('item_name', 'like', '%' . $keyword . '%');
+    public function scopeKeyword($query, ?string $keyword)
+    {
+        if (! empty($keyword)) {
+            $query->where('item_name', 'like', '%'.$keyword.'%');
         }
 
         return $query;
@@ -113,7 +118,8 @@ class Item extends Model
     /**
      * scope for recommended
      */
-    public function scopeForRecommended(Builder $query, ?string $keyword): Builder {
+    public function scopeForRecommended(Builder $query, ?string $keyword): Builder
+    {
         return $query
             ->excludeOwn()
             ->keyword($keyword)
@@ -124,7 +130,8 @@ class Item extends Model
     /**
      * get only favorite items
      */
-    public function scopeMylist(Builder $query, int $userId): Builder {
+    public function scopeMylist(Builder $query, int $userId): Builder
+    {
         return $query->whereHas('favorites', function (Builder $q) use ($userId) {
             $q->where('users.id', $userId);
         });
@@ -133,7 +140,8 @@ class Item extends Model
     /**
      * scope for mylist
      */
-    public function scopeForMylist(Builder $query, int $userId, ?string $keyword): Builder {
+    public function scopeForMylist(Builder $query, int $userId, ?string $keyword): Builder
+    {
         return $query
             ->mylist($userId)
             ->keyword($keyword)
@@ -159,8 +167,7 @@ class Item extends Model
     public function scopeBuy(Builder $query, int $userId): Builder
     {
         return $query->whereHas('favorites',
-            function (Builder $q) use ($userId)
-            {
+            function (Builder $q) use ($userId) {
                 $q->where('users.id', $userId);
             });
     }

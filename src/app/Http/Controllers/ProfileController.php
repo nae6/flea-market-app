@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
 use App\Http\Requests\ProfileRequest;
 use App\Models\Profile;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -14,13 +14,13 @@ class ProfileController extends Controller
      * マイページの表示
      * タブの状態を取得し、購入商品または出品商品の一覧を取得
      *
-     * @param Request $request
      * @return View
      */
-    public function index(Request $request) {
+    public function index(Request $request)
+    {
         $activePage = $request->input('page', 'sell');
 
-        if (!in_array($activePage, ['sell', 'buy'], true)) {
+        if (! in_array($activePage, ['sell', 'buy'], true)) {
             $activePage = 'sell';
         }
 
@@ -41,13 +41,14 @@ class ProfileController extends Controller
 
         $profile = $user->profile;
 
-        return view('dashboard.mypage', compact('activePage', 'items','user', 'profile'));
+        return view('dashboard.mypage', compact('activePage', 'items', 'user', 'profile'));
     }
 
     /**
      * プロフィール編集画面の表示
      */
-    public function edit() {
+    public function edit()
+    {
         $user = Auth::user();
         $profile = Profile::firstOrNew(['user_id' => $user->id]);
 
@@ -57,7 +58,8 @@ class ProfileController extends Controller
     /**
      * プロフィール内容の新規作成または更新
      */
-    public function update(ProfileRequest $request) {
+    public function update(ProfileRequest $request)
+    {
         $user = Auth::user();
         $data = $request->validated();
         $profile = $user->profile;

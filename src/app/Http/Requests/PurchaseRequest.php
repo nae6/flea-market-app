@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class PurchaseRequest extends FormRequest
 {
@@ -18,7 +18,7 @@ class PurchaseRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -39,12 +39,12 @@ class PurchaseRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             $shipping = session('shipping', []);
-            $profile  = $this->user()?->profile;
+            $profile = $this->user()?->profile;
 
             $zip = $shipping['zip_code'] ?? $profile?->zip_code;
             $addr = $shipping['address'] ?? $profile?->address;
 
-            if (!$zip || !$addr) {
+            if (! $zip || ! $addr) {
                 $validator->errors()->add('shipping', '配送先を入力してください。');
             }
         });

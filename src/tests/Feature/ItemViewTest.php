@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\Item;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ItemViewTest extends TestCase
@@ -140,11 +140,11 @@ class ItemViewTest extends TestCase
      */
     public function test_search_returns_items_that_partially_match_keyword(): void
     {
-        Item::factory()->create(['item_name' => '赤い服',]);
-        Item::factory()->create(['item_name' => '青い服',]);
-        Item::factory()->create(['item_name' => 'パソコン',]);
+        Item::factory()->create(['item_name' => '赤い服']);
+        Item::factory()->create(['item_name' => '青い服']);
+        Item::factory()->create(['item_name' => 'パソコン']);
 
-        $response = $this->get('/?keyword=' . rawurlencode('服'));
+        $response = $this->get('/?keyword='.rawurlencode('服'));
 
         $response->assertSee('赤い服');
         $response->assertSee('青い服');
@@ -180,7 +180,7 @@ class ItemViewTest extends TestCase
             $pc->id,
         ]);
 
-        $response = $this->actingAs($user)->get('/?tab=mylist&keyword=' . rawurlencode('服'));
+        $response = $this->actingAs($user)->get('/?tab=mylist&keyword='.rawurlencode('服'));
 
         $response->assertOk();
         $response->assertSee('赤い服');

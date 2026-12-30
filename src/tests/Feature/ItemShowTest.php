@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use App\Models\Condition;
 use App\Models\Category;
 use App\Models\Comment;
+use App\Models\Condition;
 use App\Models\Item;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ItemShowTest extends TestCase
@@ -98,7 +98,7 @@ class ItemShowTest extends TestCase
 
         $response->assertRedirect();
 
-        $this->assertDatabaseHas('favorites',[
+        $this->assertDatabaseHas('favorites', [
             'item_id' => $item->id,
             'user_id' => $user->id,
         ]);

@@ -21,7 +21,8 @@ class Profile extends Model
     /**
      * users_tableと1対1リレーション
      */
-    public function user() {
+    public function user()
+    {
         return $this->belongsTo(Profile::class);
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Auth;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
@@ -39,7 +39,7 @@ class LoginTest extends TestCase
         $response->assertRedirect('/login');
 
         $response->assertSessionHasErrors([
-            'email' => 'メールアドレスを入力してください'
+            'email' => 'メールアドレスを入力してください',
         ]);
     }
 
@@ -59,7 +59,7 @@ class LoginTest extends TestCase
         $response->assertRedirect('/login');
 
         $response->assertSessionHasErrors([
-            'password' => 'パスワードを入力してください'
+            'password' => 'パスワードを入力してください',
         ]);
     }
 
@@ -79,7 +79,7 @@ class LoginTest extends TestCase
             ]);
 
         $response->assertSessionHasErrors([
-            'password' => 'ログイン情報が登録されていません'
+            'password' => 'ログイン情報が登録されていません',
         ]);
 
         $this->assertGuest();
@@ -101,7 +101,7 @@ class LoginTest extends TestCase
             ]);
 
         $response->assertSessionHasErrors([
-            'password' => 'ログイン情報が登録されていません'
+            'password' => 'ログイン情報が登録されていません',
         ]);
 
         $this->assertGuest();
