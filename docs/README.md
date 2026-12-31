@@ -21,14 +21,15 @@ Laravelで作成したフリマアプリです。
 ## 使用技術
 
 - PHP: 8.4系
-- Laravel: 12.69.2
+- Laravel: 12.78.0
 - DB: MySQL
-- MySQL: 8.0
-- nginx: 1.28.1
+- MySQL: 8.4（LTS）
+- nginx: 1.30.9
 - View: Blade
 - Docker / Docker Compose
-- Stripe（stripe-php: v21.3.2 / Laravel Cashier: v16.8.0）
-- Livewire: 4.4.5
+- Stripe（stripe-php: v21.3.3 / Laravel Cashier: v16.12.0）
+- Livewire: 4.4.14
+- Mailpit: v1.35.1（開発用のメール確認）
 
 ---
 
@@ -75,7 +76,7 @@ cd flea-market-app
 
 ### 2. Docker用の環境変数ファイルを作成
 
-MySQL / phpMyAdminの認証情報は、リポジトリ直下の `.env`（gitignore対象）で管理しています。
+MySQLは、リポジトリ直下の `.env`（gitignore対象）で管理しています。
 
 ```bash
 cp .env.example .env
@@ -123,7 +124,7 @@ DB_USERNAME=laravel_flea_market_user
 DB_PASSWORD=（手順2で設定した MYSQL_PASSWORD と同じ値）  
 
 MAIL_MAILER=smtp  
-MAIL_HOST=mailhog  
+MAIL_HOST=mailpit  
 MAIL_PORT=1025  
 
 - Stripe APIキー（各自取得後、.envへ記載してください）
@@ -150,6 +151,25 @@ php artisan db:seed
 ```bash
 php artisan storage:link
 ```
+
+### 5. 開発環境のURL
+
+- アプリ: <http://localhost/>
+- Mailpit（送信メールの確認）: <http://localhost:8025/>
+
+### MySQL 8.0 の環境から更新する場合
+
+MySQL 8.0 で作ったデータは使わず、作り直してください（開発用のデータはシーダーで戻せます）。
+
+```bash
+docker compose down --remove-orphans
+rm -rf docker/mysql/data
+docker compose build --pull
+docker compose up -d
+docker compose exec php php artisan migrate:fresh --seed
+```
+
+`src/.env` の `MAIL_HOST` も `mailhog` から `mailpit` に変更してください。
 
 ---
 

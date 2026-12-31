@@ -25,16 +25,19 @@ updates:
     directory: /docker/php
     schedule:
       interval: weekly
-    # #51 でバージョンを決めるまで、PHP のマイナー・メジャー更新は提案させない (#63)
+    # CI（PHP 8.4）と合わせるため、PHP のマイナー・メジャー更新は提案させない (#51)
     ignore:
       - dependency-name: php
-        update-types: [version-update:semver-minor, version-update:semver-major]
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
-    # #51 で MySQL 8.4 LTS に移行するまで、MySQL のマイナー・メジャー更新は提案させない (#63)
     ignore:
+      # 8.4 LTS の修正版だけ受け取り、LTS ではない 9.x / 26.x は提案させない (#51)
       - dependency-name: mysql
-        update-types: [version-update:semver-minor, version-update:semver-major]
+        update-types: ["version-update:semver-major"]
+      # 奇数の mainline（1.31 など）を提案させず、stable 1.30.x の修正版だけ受け取る (#51)
+      - dependency-name: nginx
+        update-types: ["version-update:semver-minor"]
