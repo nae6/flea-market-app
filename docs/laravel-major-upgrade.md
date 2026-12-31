@@ -54,14 +54,14 @@ git switch -c chore/52-upgrade-laravel-13
 
 ### 4.2 更新前の状態を記録する
 
-```bash
-docker compose ps
-docker compose exec php php -v
-docker compose exec php php artisan --version
-docker compose exec php composer show --direct
-docker compose exec php composer audit
-docker compose exec php php artisan test
-```
+| コマンド | 何を確かめるか |
+|---|---|
+| `docker compose ps` | すべてのコンテナが起動しているか |
+| `docker compose exec php php -v` | PHP のバージョン |
+| `docker compose exec php php artisan --version` | Laravel のバージョン |
+| `docker compose exec php composer show --direct` | `composer.json` に書いたパッケージ（直接の依存）とそのバージョン。更新後と比べて、何が変わったかを確かめる |
+| `docker compose exec php composer audit` | 依存パッケージに既知の脆弱性がないか |
+| `docker compose exec php php artisan test` | テストが全件通るか |
 
 確認項目：
 
@@ -70,7 +70,11 @@ docker compose exec php php artisan test
 - [ ] `composer audit` の結果（更新前に脆弱性が残っていないか）
 - [ ] テストが全件通る（**更新前に失敗しているテストがあると、更新が原因かどうか判断できない**）
 
-結果は PR の「更新前」の欄に貼る。
+記録の残し方：
+
+- 結果は PR 本文の「更新前」の欄に貼る。全部を貼る必要はなく、バージョンの行・`composer audit` の結果・テストの件数があれば足りる
+- PR を作るのは作業の最後でよい。それまでは、ターミナルの出力をメモに保存しておく
+- PR を先に作りたい場合は、下書き（Draft）の PR にして、作業しながら本文を埋めていく
 
 ### 4.3 戻せる状態か確認する
 
@@ -147,12 +151,13 @@ docker compose exec php composer update laravel/framework laravel/tinker -W
 
 ### 6.1 バージョンと要件
 
-```bash
-docker compose exec php php artisan --version
-docker compose exec php composer check-platform-reqs
-docker compose exec php composer validate --strict
-docker compose exec php composer audit
-```
+| コマンド | 何を確かめるか |
+|---|---|
+| `docker compose exec php php artisan --version` | Laravel が更新先のバージョンになっているか |
+| `docker compose exec php composer show --direct` | 4.2 の結果と比べて、変わったパッケージ・変わらなかったパッケージ |
+| `docker compose exec php composer check-platform-reqs` | PHP のバージョンや拡張が、パッケージの要件を満たしているか |
+| `docker compose exec php composer validate --strict` | `composer.json` と `composer.lock` が一致しているか |
+| `docker compose exec php composer audit` | 依存パッケージに既知の脆弱性がないか |
 
 - [ ] Laravel が更新先のバージョンになっている
 - [ ] PHP 拡張などの要件を満たしている
