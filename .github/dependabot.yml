@@ -25,8 +25,16 @@ updates:
     directory: /docker/php
     schedule:
       interval: weekly
+    # #51 でバージョンを決めるまで、PHP のマイナー・メジャー更新は提案させない (#63)
+    ignore:
+      - dependency-name: php
+        update-types: [version-update:semver-minor, version-update:semver-major]
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    # #51 で MySQL 8.4 LTS に移行するまで、MySQL のマイナー・メジャー更新は提案させない (#63)
+    ignore:
+      - dependency-name: mysql
+        update-types: [version-update:semver-minor, version-update:semver-major]
