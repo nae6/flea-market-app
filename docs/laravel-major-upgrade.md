@@ -36,7 +36,9 @@
 
 ### 3.2 Dependabot のメジャー更新 PR の扱い
 
-Dependabot が `laravel/framework` のメジャー更新 PR を作ることがある。この PR は `composer.json` の数字を上げるだけで、Upgrade Guide の対応やほかのパッケージの更新を含まない。そのため、**マージせず、依存関係の変化を見る参考にする**。この手順書で作った PR をマージした後に閉じる。
+Dependabot が `laravel/framework` のメジャー更新 PR を作ることがある。この PR は `composer.json` の数字を上げるだけで、Upgrade Guide の対応やほかのパッケージの更新を含まない。そのため、**マージせず、依存関係の変化を見る参考にする**。
+
+**作業を始めるとき（4.1）に、コメントを残して閉じる。** 開いたままにしておくと、作業中に誰かがマージしてしまい、作業ブランチの `composer.json` / `composer.lock` とコンフリクトする（#52 で実際に起きた）。閉じるときは「#52 で Upgrade Guide に沿って更新するため」のように、理由と Issue 番号をコメントに書く。
 
 ## 4. 事前準備
 
@@ -51,6 +53,8 @@ git switch -c chore/52-upgrade-laravel-13
 ```
 
 ※ `52` は例。実際の Issue 番号を使う。
+
+あわせて、Dependabot のメジャー更新 PR が開いていれば閉じる（3.2）。
 
 ### 4.2 更新前の状態を記録する
 
@@ -147,6 +151,26 @@ docker compose exec php composer update laravel/framework laravel/tinker -W
 
 [laravel/laravel の比較](https://github.com/laravel/laravel/compare/12.x...13.x) で、`config/`、`bootstrap/`、`composer.json` などの変更を確認する。取り込みは必須ではない。取り込むものと見送るものを決め、理由を PR に書く。
 
+### 5.5 作業中に main が進んだとき
+
+作業中に main に別の PR（Dependabot の更新など）がマージされた場合は、main を取り込んでから PR を出す。
+
+**`composer.lock` は、Git の自動マージやエディタでのコンフリクト解消で直さない。** lock は依存関係をまとめて計算した結果なので、行単位で混ぜると壊れる。コンフリクトとして表示されなくても、Git が黙って混ぜてしまうことがある（#52 では、同じパッケージが2回書かれた lock ができた）。
+
+```bash
+git fetch origin
+git merge origin/main
+# composer.json のコンフリクトを解消したあと、lock は main 側に戻してから、5.2 の更新をやり直す
+git checkout origin/main -- src/composer.lock
+docker compose exec php composer update laravel/framework laravel/tinker -W
+docker compose exec php composer install
+```
+
+- `composer.json` のコンフリクトは、作業ブランチ側（更新先のバージョン）を残すのが基本。main 側で別のパッケージが追加・更新されていれば、その行も残す
+- lock を main 側に戻すのは、main で更新されたほかのパッケージ（Dependabot の更新など）を失わないため。そのうえで 5.2 と同じ `composer update` を実行し、Laravel の更新を lock に入れ直す
+- **最後に `composer install` を実行し、エラーが出ないことを確かめる。** `composer validate` だけでは、lock の中の重複などを見つけられない（6.1）
+- 取り込んだ後は、6 章の検証をもう一度行う
+
 ## 6. 更新後の検証
 
 ### 6.1 バージョンと要件
@@ -156,7 +180,7 @@ docker compose exec php composer update laravel/framework laravel/tinker -W
 | `docker compose exec php php artisan --version` | Laravel が更新先のバージョンになっているか |
 | `docker compose exec php composer show --direct` | 4.2 の結果と比べて、変わったパッケージ・変わらなかったパッケージ |
 | `docker compose exec php composer check-platform-reqs` | PHP のバージョンや拡張が、パッケージの要件を満たしているか |
-| `docker compose exec php composer validate --strict` | `composer.json` と `composer.lock` が一致しているか |
+| `docker compose exec php composer validate --strict` | `composer.json` と `composer.lock` が一致しているか。**lock の中身が壊れていないか（同じパッケージの重複など）までは確かめられない**ので、`composer install` がエラーなく終わることもあわせて確認する |
 | `docker compose exec php composer audit` | 依存パッケージに既知の脆弱性がないか |
 
 - [ ] Laravel が更新先のバージョンになっている
@@ -237,7 +261,7 @@ PR には次の項目を書く。
 - [ ] 6.3 の画面確認がすべて問題ない
 - [ ] PR に、8 章の記録をすべて書いた
 - [ ] 作業中に手順書の分かりにくい箇所が見つかった場合は、手順書を直した
-- [ ] Dependabot のメジャー更新 PR を閉じた（3.2）
+- [ ] Dependabot のメジャー更新 PR を、作業を始めるときに閉じた（3.2）
 
 ## 10. 関連ドキュメント
 
@@ -285,3 +309,11 @@ Upgrade Guide の全項目を対象に、このアプリへの影響を調べた
 | Very Low | パスワードリセットの件名、通知と削除済みモデル | 該当しない | なし |
 | Very Low | `Js::from` が Unicode をエスケープしない | 該当しない | なし |
 | Very Low | `withScheduling` の登録タイミング、Model の起動処理 | 該当しない | なし |
+
+### C. 作業中に起きたこと（#52 / PR #67）
+
+| 起きたこと | 原因 | 対応 | 手順書への反映 |
+|---|---|---|---|
+| `composer.json` がコンフリクトした | 作業中に Dependabot の PR #65（`laravel/framework` 13.49.0）が main にマージされた | 作業ブランチ側（`^13.0`、lock は 13.50.0 で検証済み）を残した | 3.2・4.1：作業を始めるときに PR を閉じる |
+| CI の `composer install` が失敗した | main を取り込んだとき、Git が `composer.lock` を自動でマージし、`symfony/polyfill-deepclone` が2回書かれた。`composer validate` は `valid` になった | マージ前の作業ブランチの lock に戻した | 5.5・6.1：lock はマージせず作り直し、`composer install` で確かめる |
+| CI の `composer audit` が失敗した | 作業中に `spomky-labs/cbor-php`（Passkeys が使う WebAuthn の部品）の脆弱性（GHSA-g5f9-xc77-6mhq、medium）が公開された。この PR が原因ではない | `composer update spomky-labs/cbor-php` で 3.5.1 → 3.5.2 にした。別の PR にすると再び lock がコンフリクトするため、この PR に別のコミットとして入れた | なし（CI の監査が想定どおりに働いた例） |
